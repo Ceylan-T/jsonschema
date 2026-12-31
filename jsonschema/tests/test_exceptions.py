@@ -889,6 +889,20 @@ class TestErrorInitReprStr(TestCase):
         error = self.make_error()
         self.assertGreater(len(error.args), 1)
 
+    def test_context_iterator_assigns_parent(self):
+        child = self.make_error(path=["name"], schema_path=["type"])
+        parent = self.make_error(
+            context=iter([child]),
+            path=["record"],
+            schema_path=["properties", "record"],
+        )
+        self.assertEqual(parent.context, [child])
+        self.assertIs(child.parent, parent)
+        self.assertEqual(list(child.absolute_path), ["record", "name"])
+        self.assertEqual(
+            list(child.absolute_schema_path), ["properties", "record", "type"],
+        )
+
     def test_repr(self):
         self.assertEqual(
             repr(exceptions.ValidationError(message="Hello!")),
